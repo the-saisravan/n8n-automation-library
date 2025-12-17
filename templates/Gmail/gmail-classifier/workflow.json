@@ -1,0 +1,519 @@
+{
+  "name": "Gmail Classifier",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "56360010-1a29-4569-9030-3a1cfbb29ceb",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EaW8WUmQ1ZTREgjV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.from.value[0].name }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "senderName",
+              "description": "Extract the sender's name from the email. If the name is not available, return an empty string.",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction expert.\nIdentify and extract only the key information from the text. If the required attribute is not present, return an empty string as its value."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "67cb0f20-afa5-4654-9c53-8df5ca2f9cc6",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        304,
+        224
+      ],
+      "id": "945d75a9-bdc9-4f7f-b484-c16d71e29e5b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uR2RctUvCP7rZHM6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8165d8a2-0c99-4e7f-9715-e0181d7818ea",
+              "name": "Introduction",
+              "value": "=Dear {{ $json.output.senderName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        -96
+      ],
+      "id": "2251147f-abbb-45f8-9539-fd95f1a22447",
+      "name": "Name Found"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6a74a92-68fc-4a4f-9b3f-98a02be148ce",
+              "name": "Introduction",
+              "value": "Hey,",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        96
+      ],
+      "id": "4b4eb69e-d004-4a56-9635-dcf290093f08",
+      "name": "No Name"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "Introduction",
+        "joinMode": "keepNonMatches",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "b696dabc-d109-44e5-b48a-ba47a5cf7601",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7272312-1a05-45ad-95a4-8bc0dcb3b594",
+              "name": "Introduction",
+              "value": "={{ $json.Introduction }}",
+              "type": "string"
+            },
+            {
+              "id": "49af00ab-ffa8-40ce-be2b-7d1310c4a409",
+              "name": "emailBody",
+              "value": "={{ $('Gmail Trigger').item.json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "5ed1d2fe-c254-4d67-931a-b783ac9fa9a8",
+              "name": "messageId",
+              "value": "={{ $('Gmail Trigger').item.json.headers['message-id'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7d3f2d1f-7a41-4581-9cbb-a545742be990",
+              "name": "threadId",
+              "value": "={{ $('Gmail Trigger').item.json.threadId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "169249af-e068-4dc3-b6a2-f192d93244d5",
+      "name": "filter needed content"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "50e504f7-14e4-4984-9e67-d966f4c3d6d2",
+              "leftValue": "={{ $json.output.senderName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "a16a34f6-6540-4dff-b142-36b8fced6109",
+      "name": "isNameExists"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.emailBody }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Project Collab",
+              "description": "This section includes mails related to project collaboration and clients who need automation workflows for their businesses"
+            },
+            {
+              "category": "Queries",
+              "description": "This section includes mails related to automation queries"
+            },
+            {
+              "category": "Consultation",
+              "description": "This section includes mails related consultation calls. Clients(new/existing) who need automation for their businesses or products can request/book a free consultation call"
+            },
+            {
+              "category": "Miscellaneous",
+              "description": "Email that does not fall into any of the above catrgories"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "Please share with me the specific {categories} that you would like to use so that I can perform analysis correctly. Once you have provide the categories I will deliver the answer in JSON format, without explanation"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        0
+      ],
+      "id": "6480f8ea-b2bf-44a7-a4c3-b921d7018f3b",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        208
+      ],
+      "id": "000ff00e-d457-4d3b-834b-4fc1db00c98e",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uR2RctUvCP7rZHM6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.messageId }}",
+        "labelIds": [
+          "Label_307222720632437389"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1840,
+        -208
+      ],
+      "id": "afe145b4-2b61-4a75-afc9-2088a23dab3a",
+      "name": "Add label to message",
+      "webhookId": "fe20f91c-6aa3-4559-b9d6-ea8d7533349c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EaW8WUmQ1ZTREgjV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.messageId }}",
+        "labelIds": [
+          "Label_3095528766949071248"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1824,
+        -32
+      ],
+      "id": "af61a6ed-a2a0-42e6-8108-bf6900d89991",
+      "name": "Add label to message1",
+      "webhookId": "fe20f91c-6aa3-4559-b9d6-ea8d7533349c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EaW8WUmQ1ZTREgjV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.messageId }}",
+        "labelIds": [
+          "Label_3302595554626182851"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1840,
+        112
+      ],
+      "id": "14dca18f-92c3-482b-b251-e174998aa1db",
+      "name": "Add label to message2",
+      "webhookId": "fe20f91c-6aa3-4559-b9d6-ea8d7533349c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EaW8WUmQ1ZTREgjV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.messageId }}",
+        "labelIds": [
+          "CATEGORY_SOCIAL"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1824,
+        272
+      ],
+      "id": "1aa0630a-08b6-41d5-b0ff-64800b0e7865",
+      "name": "Add label to message3",
+      "webhookId": "fe20f91c-6aa3-4559-b9d6-ea8d7533349c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EaW8WUmQ1ZTREgjV",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "isNameExists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Name Found": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Name": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "filter needed content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "isNameExists": {
+      "main": [
+        [
+          {
+            "node": "Name Found",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter needed content": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Add label to message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label to message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label to message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label to message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ce3f7712-291c-4101-9cd7-89b90b896777",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "71ca65f645a389d58597adea518813d27c3b66f82b3637aa333f3e1abd50fd28"
+  },
+  "id": "LMlwfHJQNayoqDlR",
+  "tags": []
+}
