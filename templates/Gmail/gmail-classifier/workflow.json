@@ -156,7 +156,7 @@
             {
               "id": "5ed1d2fe-c254-4d67-931a-b783ac9fa9a8",
               "name": "messageId",
-              "value": "={{ $('Gmail Trigger').item.json.headers['message-id'] }}",
+              "value": "={{ $('Gmail Trigger').item.json.id }}",
               "type": "string"
             },
             {
@@ -326,8 +326,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1840,
-        112
+        1824,
+        128
       ],
       "id": "14dca18f-92c3-482b-b251-e174998aa1db",
       "name": "Add label to message2",
@@ -351,11 +351,34 @@
       "typeVersion": 2.1,
       "position": [
         1824,
-        272
+        288
       ],
       "id": "1aa0630a-08b6-41d5-b0ff-64800b0e7865",
       "name": "Add label to message3",
       "webhookId": "fe20f91c-6aa3-4559-b9d6-ea8d7533349c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EaW8WUmQ1ZTREgjV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $json.id }}",
+        "message": "=Dear {{ $('Name Found').item.json.Introduction }},\n\nThank you contacting us. Our team will reach out to you in next 24 hours. \n\nBest regards,\nSravan Surabattina",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2048,
+        -208
+      ],
+      "id": "c18678aa-78ff-4e16-831a-aef6da65f4fb",
+      "name": "Reply to a message",
+      "webhookId": "de45cee1-372c-42a0-8aee-41f0e1f9e1bd",
       "credentials": {
         "gmailOAuth2": {
           "id": "EaW8WUmQ1ZTREgjV",
@@ -503,13 +526,24 @@
           }
         ]
       ]
+    },
+    "Add label to message": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "ce3f7712-291c-4101-9cd7-89b90b896777",
+  "versionId": "6672c785-a9db-4f9f-a541-06ea9ff1be2a",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "71ca65f645a389d58597adea518813d27c3b66f82b3637aa333f3e1abd50fd28"
